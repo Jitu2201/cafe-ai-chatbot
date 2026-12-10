@@ -8,3 +8,7 @@ create table if not exists unanswered_questions (
 
 -- Locked: only the chat function (service role) can read or write.
 alter table unanswered_questions enable row level security;
+
+-- New projects may not grant table access automatically, so give it
+-- only to the chat function's own role (never to website visitors).
+grant select, insert on table unanswered_questions to service_role;
