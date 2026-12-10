@@ -1,0 +1,7 @@
+# Supabase CLI settings for this project.
+project_id = "cafe-ai-chatbot"
+
+[functions.chat]
+# Website visitors aren't logged in, so the chat must not require a Supabase login.
+# Abuse protection: message length limits + prepaid Claude credit (no surprise bills).
+verify_jwt = false

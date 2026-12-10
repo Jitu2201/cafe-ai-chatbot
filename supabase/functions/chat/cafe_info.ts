@@ -1,3 +1,10 @@
+// The café's knowledge: the ONLY information the assistant may use.
+// For a new client, replace the name, WhatsApp number and this text.
+// Nothing else in the code needs to change.
+
+export const CAFE_NAME = "Maple & Bean Café";
+
+export const CAFE_INFO = `
 MAPLE & BEAN CAFÉ – MENU
 Coffee & drinks
 - Espresso – $2.50 (vegan)
@@ -26,3 +33,4 @@ Gluten-free: no gluten-free items right now.
 Allergies: our kitchen handles nuts, dairy, eggs and wheat. We can't promise any item is allergen-free – please talk to our staff before ordering.
 Catering / large orders: 20+ items – message us at least 24 hours ahead.
 Gift cards: available at the counter.
+`.trim();
