@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maple & Bean Café – Coffee, Bakes & Lunch in Springfield</title>
+<meta name="description" content="Maple & Bean Café – fresh coffee, bakes and lunch at 24 Maple Street, Springfield. Ask our assistant anything.">
+<style>
+  :root{
+    --cream:#faf5ee; --paper:#fffdf9; --espresso:#3b2a20; --bean:#6b4a36;
+    --maple:#c8662b; --maple-dark:#a9521f; --line:#eadfd2; --muted:#7a6a5e;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--cream);color:var(--espresso);line-height:1.55}
+  h1,h2,h3{font-family:Georgia,"Times New Roman",serif;font-weight:600;letter-spacing:-.01em}
+  a{color:var(--maple-dark)}
+  .wrap{max-width:1040px;margin:0 auto;padding:0 22px}
+
+  /* top bar */
+  header{background:var(--paper);border-bottom:1px solid var(--line)}
+  .bar{display:flex;align-items:center;justify-content:space-between;height:64px}
+  .logo{font-family:Georgia,serif;font-size:1.35rem;font-weight:700;text-decoration:none;color:var(--espresso)}
+  .logo span{color:var(--maple)}
+  nav a{margin-left:22px;text-decoration:none;color:var(--bean);font-size:.95rem}
+  nav a:hover{color:var(--maple)}
+  @media(max-width:600px){nav{display:none}}
+
+  /* hero */
+  .hero{padding:72px 22px 64px}
+  .hero h1{font-size:clamp(2.2rem,5vw,3.4rem);line-height:1.1;margin:0 0 16px;max-width:14ch}
+  .hero p{font-size:1.15rem;color:var(--bean);max-width:44ch;margin:0 0 28px}
+  .btn{display:inline-block;background:var(--maple);color:#fff;border:0;border-radius:999px;padding:13px 24px;font-size:1rem;font-weight:600;cursor:pointer;text-decoration:none}
+  .btn:hover{background:var(--maple-dark)}
+  .btn.ghost{background:transparent;color:var(--espresso);border:1.5px solid var(--espresso);margin-left:10px}
+  .btn.ghost:hover{background:var(--espresso);color:#fff}
+
+  section{padding:56px 0;border-top:1px solid var(--line)}
+  section h2{font-size:2rem;margin:0 0 6px}
+  .sub{color:var(--muted);margin:0 0 30px}
+
+  /* menu */
+  .menu{display:grid;grid-template-columns:1fr 1fr;gap:40px}
+  @media(max-width:760px){.menu{grid-template-columns:1fr}}
+  .menu h3{font-size:1.25rem;margin:0 0 12px;color:var(--bean)}
+  .item{display:flex;gap:10px;align-items:baseline;padding:10px 0;border-bottom:1px dashed var(--line)}
+  .item .name{font-weight:600}
+  .item .note{display:block;font-size:.88rem;color:var(--muted)}
+  .item .dots{flex:1}
+  .item .price{font-weight:600;font-variant-numeric:tabular-nums}
+  .tag{font-size:.72rem;background:#e7f1e3;color:#3f6b33;border-radius:6px;padding:1px 6px;margin-left:6px;font-weight:600;vertical-align:2px}
+
+  /* visit */
+  .visit{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+  @media(max-width:760px){.visit{grid-template-columns:1fr}}
+  .card{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:22px}
+  .card h3{margin:0 0 10px;font-size:1.15rem}
+  .card p{margin:0;color:var(--bean)}
+  .hours{width:100%;border-collapse:collapse}
+  .hours td{padding:3px 0;color:var(--bean)}
+  .hours td:last-child{text-align:right;font-variant-numeric:tabular-nums}
+
+  footer{padding:30px 0 90px;color:var(--muted);font-size:.85rem;border-top:1px solid var(--line)}
+
+  /* ---------- chat widget ---------- */
+  .chat-launch{position:fixed;right:22px;bottom:22px;z-index:50;display:flex;align-items:center;gap:10px;background:var(--espresso);color:#fff;border:0;border-radius:999px;padding:14px 20px 14px 16px;font-size:1rem;font-weight:600;cursor:pointer;box-shadow:0 8px 24px rgba(59,42,32,.28)}
+  .chat-launch svg{width:22px;height:22px}
+  .chat-launch:hover{background:#2a1d16}
+  .chat{position:fixed;right:22px;bottom:22px;z-index:60;width:370px;max-width:calc(100vw - 28px);height:560px;max-height:calc(100vh - 44px);background:var(--paper);border-radius:20px;box-shadow:0 18px 50px rgba(59,42,32,.3);display:none;flex-direction:column;overflow:hidden}
+  .chat.open{display:flex}
+  @media(max-width:480px){.chat{right:0;bottom:0;width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;border-radius:0}}
+  .chat-head{background:var(--espresso);color:#fff;padding:14px 16px;display:flex;align-items:center;gap:12px}
+  .avatar{width:38px;height:38px;border-radius:50%;background:var(--maple);display:grid;place-items:center;font-family:Georgia,serif;font-weight:700}
+  .chat-head .who{flex:1;line-height:1.25}
+  .chat-head .who b{display:block;font-size:.98rem}
+  .chat-head .who small{opacity:.75;font-size:.78rem}
+  .x{background:none;border:0;color:#fff;font-size:1.6rem;cursor:pointer;line-height:1;padding:4px 6px}
+  .msgs{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:10px;background:var(--cream)}
+  .msg{max-width:84%;padding:10px 13px;border-radius:16px;font-size:.95rem;white-space:pre-wrap;word-wrap:break-word}
+  .bot{background:#fff;border:1px solid var(--line);border-bottom-left-radius:5px;align-self:flex-start}
+  .me{background:var(--maple);color:#fff;border-bottom-right-radius:5px;align-self:flex-end}
+  .typing{display:inline-flex;gap:4px}
+  .typing i{width:7px;height:7px;border-radius:50%;background:#b9a99b;animation:b 1s infinite}
+  .typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+  @keyframes b{0%,60%,100%{opacity:.3;transform:translateY(0)}30%{opacity:1;transform:translateY(-3px)}}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;align-self:flex-start}
+  .chip{background:#fff;border:1px solid var(--maple);color:var(--maple-dark);border-radius:999px;padding:6px 12px;font-size:.85rem;cursor:pointer}
+  .chip:hover{background:var(--maple);color:#fff}
+  .human{align-self:flex-start;display:inline-flex;align-items:center;gap:8px;background:#25d366;color:#fff;text-decoration:none;border-radius:999px;padding:9px 15px;font-size:.9rem;font-weight:600}
+  .human:hover{background:#1ebe5b}
+  .chat-foot{border-top:1px solid var(--line);padding:10px;display:flex;gap:8px;background:var(--paper)}
+  .chat-foot input{flex:1;border:1px solid var(--line);border-radius:999px;padding:11px 15px;font-size:.95rem;outline:none;background:#fff;color:var(--espresso)}
+  .chat-foot input:focus{border-color:var(--maple)}
+  .send{background:var(--maple);border:0;color:#fff;border-radius:50%;width:42px;height:42px;cursor:pointer;display:grid;place-items:center}
+  .send:disabled{opacity:.5;cursor:default}
+  .powered{text-align:center;font-size:.7rem;color:var(--muted);padding:0 0 8px;background:var(--paper)}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap bar">
+    <a class="logo" href="#">Maple <span>&amp;</span> Bean</a>
+    <nav><a href="#menu">Menu</a><a href="#visit">Visit</a><a href="#" data-open-chat>Ask us</a></nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap hero">
+    <h1>Good coffee, fresh bakes, friendly faces.</h1>
+    <p>Your neighbourhood café on Maple Street – espresso, warm croissants every morning and easy lunches.</p>
+    <a class="btn" href="#menu">See the menu</a>
+    <button class="btn ghost" data-open-chat>Ask a question</button>
+  </div>
+
+  <section id="menu">
+    <div class="wrap">
+      <h2>Menu</h2>
+      <p class="sub">Decaf available for any coffee at no extra cost.</p>
+      <div class="menu">
+        <div>
+          <h3>Coffee &amp; drinks</h3>
+          <div class="item"><span><span class="name">Espresso</span><span class="tag">vegan</span></span><span class="dots"></span><span class="price">$2.50</span></div>
+          <div class="item"><span><span class="name">Cappuccino</span><span class="note">Oat or almond milk +$0.60</span></span><span class="dots"></span><span class="price">$3.50</span></div>
+          <div class="item"><span><span class="name">Latte</span><span class="note">Oat or almond milk +$0.60</span></span><span class="dots"></span><span class="price">$3.75</span></div>
+          <div class="item"><span><span class="name">Iced Coffee</span><span class="note">Vegan with oat milk</span></span><span class="dots"></span><span class="price">$3.95</span></div>
+          <div class="item"><span><span class="name">Hot Chocolate</span><span class="note">Made with dairy milk</span></span><span class="dots"></span><span class="price">$3.25</span></div>
+        </div>
+        <div>
+          <h3>Food</h3>
+          <div class="item"><span><span class="name">Croissant</span><span class="note">Butter, baked fresh every morning</span></span><span class="dots"></span><span class="price">$2.75</span></div>
+          <div class="item"><span><span class="name">Blueberry Muffin</span></span><span class="dots"></span><span class="price">$3.00</span></div>
+          <div class="item"><span><span class="name">Chocolate Cookie</span></span><span class="dots"></span><span class="price">$1.95</span></div>
+          <div class="item"><span><span class="name">Chicken Sandwich</span><span class="note">Chicken, lettuce, mayo, sourdough</span></span><span class="dots"></span><span class="price">$6.50</span></div>
+          <div class="item"><span><span class="name">Veggie Wrap</span><span class="tag">vegan</span><span class="note">Hummus, roasted vegetables, spinach</span></span><span class="dots"></span><span class="price">$5.95</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="visit">
+    <div class="wrap">
+      <h2>Visit us</h2>
+      <p class="sub">Walk-ins welcome – no reservations needed.</p>
+      <div class="visit">
+        <div class="card">
+          <h3>Hours</h3>
+          <table class="hours">
+            <tr><td>Mon – Fri</td><td>7am – 6pm</td></tr>
+            <tr><td>Saturday</td><td>8am – 6pm</td></tr>
+            <tr><td>Sunday</td><td>9am – 3pm</td></tr>
+          </table>
+        </div>
+        <div class="card">
+          <h3>Find us</h3>
+          <p>24 Maple Street, Springfield<br>Free street parking nearby.<br>Dogs welcome on the patio.</p>
+        </div>
+        <div class="card">
+          <h3>Order</h3>
+          <p>Order ahead on WhatsApp for pickup, or get delivery through DoorDash and Uber Eats.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">© Maple &amp; Bean Café · Demo website made for a portfolio – the café is fictional.</div>
+</footer>
+
+<!-- ===== Chat widget ===== -->
+<button class="chat-launch" id="launch" aria-label="Open chat">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+  Ask us anything
+</button>
+
+<div class="chat" id="chat" role="dialog" aria-label="Chat with Maple & Bean">
+  <div class="chat-head">
+    <div class="avatar">M</div>
+    <div class="who"><b>Maple &amp; Bean Assistant</b><small>Answers from our menu &amp; FAQ</small></div>
+    <button class="x" id="close" aria-label="Close chat">×</button>
+  </div>
+  <div class="msgs" id="msgs"></div>
+  <form class="chat-foot" id="form">
+    <input id="input" autocomplete="off" placeholder="Type your question…" maxlength="500">
+    <button class="send" id="send" aria-label="Send">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4z"/></svg>
+    </button>
+  </form>
+  <div class="powered">AI assistant · can make mistakes – staff have the final word</div>
+</div>
+
+<script>
+// ---- Settings (change per client) ----
+const CHAT_URL = "";                // Supabase function URL – added in step 3
+const WHATSAPP = "15551467118";     // café's WhatsApp number for "Talk to a human"
+const SUGGESTIONS = ["Are you open on Sunday?", "Anything vegan?", "Do you deliver?"];
+
+const chat = document.getElementById("chat"), launch = document.getElementById("launch");
+const msgs = document.getElementById("msgs"), form = document.getElementById("form");
+const input = document.getElementById("input"), send = document.getElementById("send");
+let history = [], started = false, busy = false;
+
+function openChat(){
+  chat.classList.add("open"); launch.style.display = "none";
+  if(!started){
+    started = true;
+    addBot("Hi! 👋 I'm the Maple & Bean assistant. Ask me about our menu, prices, hours or anything else.");
+    const c = document.createElement("div"); c.className = "chips";
+    SUGGESTIONS.forEach(s => { const b = document.createElement("button"); b.className = "chip"; b.textContent = s; b.onclick = () => { c.remove(); ask(s); }; c.appendChild(b); });
+    msgs.appendChild(c);
+  }
+  setTimeout(() => input.focus(), 50);
+}
+function closeChat(){ chat.classList.remove("open"); launch.style.display = ""; }
+launch.onclick = openChat;
+document.getElementById("close").onclick = closeChat;
+document.querySelectorAll("[data-open-chat]").forEach(el => el.addEventListener("click", e => { e.preventDefault(); openChat(); }));
+
+function bubble(text, who){ const d = document.createElement("div"); d.className = "msg " + who; d.textContent = text; msgs.appendChild(d); msgs.scrollTop = msgs.scrollHeight; return d; }
+function addBot(t){ return bubble(t, "bot"); }
+function addHuman(question){
+  const a = document.createElement("a"); a.className = "human"; a.target = "_blank"; a.rel = "noopener";
+  a.href = "https://wa.me/" + WHATSAPP + "?text=" + encodeURIComponent("Hi Maple & Bean! " + question);
+  a.textContent = "💬 Talk to our staff on WhatsApp";
+  msgs.appendChild(a); msgs.scrollTop = msgs.scrollHeight;
+}
+
+async function ask(q){
+  if(busy || !q.trim()) return;
+  busy = true; send.disabled = true;
+  bubble(q, "me"); input.value = "";
+  const t = addBot(""); t.innerHTML = '<span class="typing"><i></i><i></i><i></i></span>';
+  let reply, handover = false;
+  try{
+    if(!CHAT_URL){
+      await new Promise(r => setTimeout(r, 700));
+      reply = "(Preview) My AI brain gets connected in step 3 – then I'll answer from the menu and FAQ.";
+    }else{
+      const res = await fetch(CHAT_URL, { method:"POST", headers:{ "Content-Type":"application/json" }, body: JSON.stringify({ message:q, history }) });
+      if(!res.ok) throw new Error("HTTP " + res.status);
+      const data = await res.json();
+      reply = data.reply; handover = !!data.handover;
+    }
+  }catch(e){
+    reply = "Sorry, I can't connect right now. Please message our staff instead."; handover = true;
+  }
+  t.textContent = reply;
+  history.push({ role:"user", content:q }, { role:"assistant", content:reply });
+  history = history.slice(-10);
+  if(handover) addHuman(q);
+  busy = false; send.disabled = false; input.focus();
+}
+form.onsubmit = e => { e.preventDefault(); ask(input.value); };
+</script>
+</body>
+</html>
