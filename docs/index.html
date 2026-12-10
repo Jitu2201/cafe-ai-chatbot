@@ -87,6 +87,8 @@
   .chip:hover{background:var(--maple);color:#fff}
   .human{align-self:flex-start;display:inline-flex;align-items:center;gap:8px;background:#25d366;color:#fff;text-decoration:none;border-radius:999px;padding:9px 15px;font-size:.9rem;font-weight:600}
   .human:hover{background:#1ebe5b}
+  .demo-note{align-self:flex-start;max-width:88%;background:#eef8f1;border:1px dashed #25d366;color:#1f5133;border-radius:12px;padding:10px 12px;font-size:.86rem;line-height:1.45}
+  .demo-quote{margin-top:6px;background:#fff;border-radius:8px;padding:7px 10px;color:var(--espresso);font-style:italic}
   .chat-foot{border-top:1px solid var(--line);padding:10px;display:flex;gap:8px;background:var(--paper)}
   .chat-foot input{flex:1;border:1px solid var(--line);border-radius:999px;padding:11px 15px;font-size:.95rem;outline:none;background:#fff;color:var(--espresso)}
   .chat-foot input:focus{border-color:var(--maple)}
@@ -193,6 +195,7 @@
 // ---- Settings (change per client) ----
 const CHAT_URL = "https://vifvjdakkqmcuiynwfnp.supabase.co/functions/v1/chat"; // the chat brain (Supabase)
 const WHATSAPP = "15551467118";     // café's WhatsApp number for "Talk to a human"
+const DEMO_MODE = true;             // true = show what would happen; false = really open WhatsApp (real clients)
 const SUGGESTIONS = ["Are you open on Sunday?", "Anything vegan?", "Do you deliver?"];
 
 const chat = document.getElementById("chat"), launch = document.getElementById("launch");
@@ -219,9 +222,21 @@ document.querySelectorAll("[data-open-chat]").forEach(el => el.addEventListener(
 function bubble(text, who){ const d = document.createElement("div"); d.className = "msg " + who; d.textContent = text; msgs.appendChild(d); msgs.scrollTop = msgs.scrollHeight; return d; }
 function addBot(t){ return bubble(t, "bot"); }
 function addHuman(question){
+  const text = "Hi Maple & Bean! " + question;
   const a = document.createElement("a"); a.className = "human"; a.target = "_blank"; a.rel = "noopener";
-  a.href = "https://wa.me/" + WHATSAPP + "?text=" + encodeURIComponent("Hi Maple & Bean! " + question);
+  a.href = "https://wa.me/" + WHATSAPP + "?text=" + encodeURIComponent(text);
   a.textContent = "💬 Talk to our staff on WhatsApp";
+  if(DEMO_MODE){
+    a.addEventListener("click", e => {
+      e.preventDefault();
+      if(a.dataset.shown) return; a.dataset.shown = "1";
+      const d = document.createElement("div"); d.className = "demo-note";
+      d.innerHTML = "<b>✅ Demo</b><br>In the live version, this opens the café's WhatsApp with the question already typed:";
+      const q = document.createElement("div"); q.className = "demo-quote"; q.textContent = text;
+      d.appendChild(q);
+      a.after(d); msgs.scrollTop = msgs.scrollHeight;
+    });
+  }
   msgs.appendChild(a); msgs.scrollTop = msgs.scrollHeight;
 }
 
