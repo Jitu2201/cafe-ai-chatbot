@@ -87,6 +87,9 @@
   .chip:hover{background:var(--maple);color:#fff}
   .human{align-self:flex-start;display:inline-flex;align-items:center;gap:8px;background:#25d366;color:#fff;text-decoration:none;border-radius:999px;padding:9px 15px;font-size:.9rem;font-weight:600}
   .human:hover{background:#1ebe5b}
+  .human-row{align-self:flex-start;display:flex;flex-wrap:wrap;gap:8px}
+  .human.sms{background:#2f6fde}
+  .human.sms:hover{background:#2459b8}
   .demo-note{align-self:flex-start;max-width:88%;background:#eef8f1;border:1px dashed #25d366;color:#1f5133;border-radius:12px;padding:10px 12px;font-size:.86rem;line-height:1.45}
   .demo-quote{margin-top:6px;background:#fff;border-radius:8px;padding:7px 10px;color:var(--espresso);font-style:italic}
   .chat-foot{border-top:1px solid var(--line);padding:10px;display:flex;gap:8px;background:var(--paper)}
@@ -195,6 +198,8 @@
 // ---- Settings (change per client) ----
 const CHAT_URL = "https://vifvjdakkqmcuiynwfnp.supabase.co/functions/v1/chat"; // the chat brain (Supabase)
 const WHATSAPP = "15551467118";     // café's WhatsApp number for "Talk to a human"
+const SMS_NUMBER = "+15551467118";  // café's number for "Text us" (SMS) – US/Canada customers
+const HANDOVER = ["whatsapp", "sms"]; // which staff buttons to show: "whatsapp", "sms" (pick per client's country)
 const DEMO_MODE = true;             // true = show what would happen; false = really open WhatsApp (real clients)
 const SUGGESTIONS = ["Are you open on Sunday?", "Anything vegan?", "Do you deliver?"];
 
@@ -223,21 +228,33 @@ function bubble(text, who){ const d = document.createElement("div"); d.className
 function addBot(t){ return bubble(t, "bot"); }
 function addHuman(question){
   const text = "Hi Maple & Bean! " + question;
-  const a = document.createElement("a"); a.className = "human"; a.target = "_blank"; a.rel = "noopener";
-  a.href = "https://wa.me/" + WHATSAPP + "?text=" + encodeURIComponent(text);
-  a.textContent = "💬 Talk to our staff on WhatsApp";
-  if(DEMO_MODE){
-    a.addEventListener("click", e => {
-      e.preventDefault();
-      if(a.dataset.shown) return; a.dataset.shown = "1";
-      const d = document.createElement("div"); d.className = "demo-note";
-      d.innerHTML = "<b>✅ Demo</b><br>In the live version, this opens the café's WhatsApp with the question already typed:";
-      const q = document.createElement("div"); q.className = "demo-quote"; q.textContent = text;
-      d.appendChild(q);
-      a.after(d); msgs.scrollTop = msgs.scrollHeight;
-    });
-  }
-  msgs.appendChild(a); msgs.scrollTop = msgs.scrollHeight;
+  const options = {
+    whatsapp: { label: "💬 WhatsApp our staff", cls: "human",
+      href: "https://wa.me/" + WHATSAPP + "?text=" + encodeURIComponent(text),
+      demo: "In the live version, this opens the café's WhatsApp with the question already typed:" },
+    sms: { label: "📱 Text us", cls: "human sms",
+      href: "sms:" + SMS_NUMBER + "?&body=" + encodeURIComponent(text),
+      demo: "In the live version, this opens the customer's Messages app (SMS) to the café's number, with the question already typed:" },
+  };
+  const row = document.createElement("div"); row.className = "human-row";
+  HANDOVER.forEach(key => {
+    const o = options[key]; if(!o) return;
+    const a = document.createElement("a"); a.className = o.cls; a.target = "_blank"; a.rel = "noopener";
+    a.href = o.href; a.textContent = o.label;
+    if(DEMO_MODE){
+      a.addEventListener("click", e => {
+        e.preventDefault();
+        const old = row.nextElementSibling;
+        if(old && old.classList.contains("demo-note")) old.remove();
+        const d = document.createElement("div"); d.className = "demo-note";
+        d.innerHTML = "<b>✅ Demo</b><br>" + o.demo;
+        const q = document.createElement("div"); q.className = "demo-quote"; q.textContent = text;
+        d.appendChild(q); row.after(d); msgs.scrollTop = msgs.scrollHeight;
+      });
+    }
+    row.appendChild(a);
+  });
+  msgs.appendChild(row); msgs.scrollTop = msgs.scrollHeight;
 }
 
 async function ask(q){

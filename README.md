@@ -25,4 +25,4 @@ Website chat bubble  →  Supabase function "chat"  →  Claude API
 - 12 automated tests run before every deploy.
 
 ## Reusing it for a new client
-Change only: `cafe_info.ts` (name + menu + FAQ), the colours/logo in `docs/index.html`, and the WhatsApp number (`WHATSAPP` in `docs/index.html`). Or skip the demo page and paste just the chat bubble into the client's existing website.
+Change only: `cafe_info.ts` (name + menu + FAQ), the colours/logo in `docs/index.html`, and the hand-over buttons in `docs/index.html` (`HANDOVER`: WhatsApp and/or SMS, with `WHATSAPP` / `SMS_NUMBER`; set `DEMO_MODE = false` for a real café). Or skip the demo page and paste just the chat bubble into the client's existing website.
