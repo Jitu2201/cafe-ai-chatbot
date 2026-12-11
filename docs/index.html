@@ -207,15 +207,25 @@ const chat = document.getElementById("chat"), launch = document.getElementById("
 const msgs = document.getElementById("msgs"), form = document.getElementById("form");
 const input = document.getElementById("input"), send = document.getElementById("send");
 let history = [], started = false, busy = false;
+const used = new Set();                       // suggestion chips already asked
+const norm = s => s.toLowerCase().replace(/[^a-z0-9 ]/g, "").trim();
+
+// Show the suggestion chips the customer hasn't asked yet (after the welcome and after every answer)
+function showChips(){
+  msgs.querySelectorAll(".chips").forEach(c => c.remove());
+  const left = SUGGESTIONS.filter(s => !used.has(norm(s)));
+  if(!left.length) return;
+  const c = document.createElement("div"); c.className = "chips";
+  left.forEach(s => { const b = document.createElement("button"); b.className = "chip"; b.textContent = s; b.onclick = () => ask(s); c.appendChild(b); });
+  msgs.appendChild(c); msgs.scrollTop = msgs.scrollHeight;
+}
 
 function openChat(){
   chat.classList.add("open"); launch.style.display = "none";
   if(!started){
     started = true;
     addBot("Hi! 👋 I'm the Maple & Bean assistant. Ask me about our menu, prices, hours or anything else.");
-    const c = document.createElement("div"); c.className = "chips";
-    SUGGESTIONS.forEach(s => { const b = document.createElement("button"); b.className = "chip"; b.textContent = s; b.onclick = () => { c.remove(); ask(s); }; c.appendChild(b); });
-    msgs.appendChild(c);
+    showChips();
   }
   setTimeout(() => input.focus(), 50);
 }
@@ -260,6 +270,7 @@ function addHuman(question){
 async function ask(q){
   if(busy || !q.trim()) return;
   busy = true; send.disabled = true;
+  used.add(norm(q)); msgs.querySelectorAll(".chips").forEach(c => c.remove());
   bubble(q, "me"); input.value = "";
   const t = addBot(""); t.innerHTML = '<span class="typing"><i></i><i></i><i></i></span>';
   let reply, handover = false;
@@ -280,6 +291,7 @@ async function ask(q){
   history.push({ role:"user", content:q }, { role:"assistant", content:reply });
   history = history.slice(-10);
   if(handover) addHuman(q);
+  showChips();
   busy = false; send.disabled = false; input.focus();
 }
 form.onsubmit = e => { e.preventDefault(); ask(input.value); };
